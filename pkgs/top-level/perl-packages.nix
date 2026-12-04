@@ -1533,6 +1533,33 @@ with self;
     };
   };
 
+  AuthCAS = buildPerlPackage {
+    pname = "AuthCAS";
+    version = "1.7";
+    src = fetchurl {
+      url = "mirror://cpan/authors/id/O/OS/OSALAUN/AuthCAS-1.7.tar.gz";
+      hash = "sha256-IiLrh2ZCk5I45z0X9UIRFhc78/y8TTqPnMVSCw8qL1c=";
+    };
+    propagatedBuildInputs = [
+      IOSocketSSL
+      LWP
+    ];
+    checkInputs = [
+      TestPod
+      TestPodCoverage
+    ];
+    strictDeps = true;
+    __structuredAttrs = true;
+    meta = {
+      homepage = "https://sourcesup.renater.fr/projects/perlcas/";
+      description = "Client library for JA-SIG CAS 2.0 authentication server";
+      license = with lib.licenses; [
+        artistic1
+        gpl1Plus
+      ];
+    };
+  };
+
   ArchiveLibarchive = buildPerlPackage {
     pname = "Archive-Libarchive";
     version = "0.09";
@@ -1843,6 +1870,33 @@ with self;
         gpl1Plus
       ];
       mainProgram = "crc32";
+    };
+  };
+
+  ArchiveZipSimpleZip = buildPerlPackage {
+    pname = "Archive-Zip-SimpleZip";
+    version = "1.002";
+    src = fetchurl {
+      url = "mirror://cpan/authors/id/P/PM/PMQS/Archive-Zip-SimpleZip-1.002.tar.gz";
+      hash = "sha256-dPPy4zbEtSl3U5i70OmrP0ACCzcwtc5th6wNq6umr2Q=";
+    };
+    propagatedBuildInputs = [
+      IOCompress
+    ];
+    checkInputs = [
+      TestPod
+      TestCPANMeta
+      TestCPANMetaJSON
+    ];
+    strictDeps = true;
+    __structuredAttrs = true;
+    meta = {
+      homepage = "https://github.com/pmqs/Archive-Zip-SimpleZip";
+      description = "Read and Write Zip Archives";
+      license = with lib.licenses; [
+        artistic1
+        gpl1Plus
+      ];
     };
   };
 
@@ -2700,13 +2754,13 @@ with self;
       # Fix out of memory error on Perl 5.19.4 and later.
       ../development/perl-modules/boost-geometry-utils-fix-oom.patch
     ];
-    postPatch = lib.optionalString stdenv.hostPlatform.isDarwin ''
-      # Clang on Darwin defaults to a newer C++ mode where the old bundled Boost
-      # headers no longer compile.
+    postPatch = ''
+      # The old bundled Boost headers do not compile in newer default C++ modes.
       substituteInPlace Build.PL \
         --replace-fail "extra_compiler_flags => [qw(-DHAS_BOOL)]" \
           "extra_compiler_flags => [qw(-DHAS_BOOL -std=c++14)]"
-
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
       # Avoid Boost.MPL enum wrappers that modern Clang rejects as out-of-range
       # enum constant expressions.
       substituteInPlace src/boost/numeric/conversion/detail/int_float_mixture.hpp \
@@ -7664,6 +7718,40 @@ with self;
         gpl1Plus
       ];
       maintainers = [ maintainers.sgo ];
+    };
+  };
+
+  CryptSMIME = buildPerlPackage {
+    pname = "Crypt-SMIME";
+    version = "0.34";
+    src = fetchurl {
+      url = "mirror://cpan/authors/id/M/MI/MIKAGE/Crypt-SMIME-0.34.tar.gz";
+      hash = "sha256-o0DqZpNW9KAGCMbR7xQcEM4Q3OAjLpdv6Nt58W/W5TU=";
+    };
+    nativeBuildInputs = [
+      ExtUtilsCChecker
+      ExtUtilsPkgConfig
+      buildPackages.pkg-config
+    ];
+    buildInputs = [
+      pkgs.openssl
+    ];
+    checkInputs = [
+      TaintUtil
+      TestException
+      TestPod
+      TestPodCoverage
+      TestTaint
+    ];
+    strictDeps = true;
+    __structuredAttrs = true;
+    meta = {
+      description = "S/MIME message signing, verification, encryption and decryption";
+      homepage = "https://metacpan.org/pod/Crypt::SMIME";
+      license = with lib.licenses; [
+        artistic1
+        gpl1Plus
+      ];
     };
   };
 
@@ -14655,7 +14743,7 @@ with self;
       TryTiny
       WebScraper
       XMLLibXML
-      libwwwperl
+      LWP
     ];
     meta = {
       homepage = "https://finance-quote.sourceforge.net/";
@@ -19055,44 +19143,6 @@ with self;
       description = "Add paths relative to the current file to @INC";
       homepage = "https://github.com/Grinnz/lib-relative";
       license = lib.licenses.artistic2;
-    };
-  };
-
-  libwwwperl = buildPerlPackage {
-    pname = "libwww-perl";
-    version = "6.83";
-    src = fetchurl {
-      url = "mirror://cpan/authors/id/O/OA/OALDERS/libwww-perl-6.83.tar.gz";
-      hash = "sha256-518PqdPG8Nr1pacvqfixycDSPjqEqFIsy0+DUjK5VQU=";
-    };
-    buildInputs = [
-      HTTPDaemon
-      TestFatal
-      TestNeeds
-      TestRequiresInternet
-    ];
-    propagatedBuildInputs = [
-      EncodeLocale
-      FileListing
-      HTMLParser
-      HTTPCookieJar
-      HTTPCookies
-      HTTPDate
-      HTTPMessage
-      HTTPNegotiate
-      LWPMediaTypes
-      NetHTTP
-      TryTiny
-      URI
-      WWWRobotRules
-    ];
-    meta = {
-      homepage = "https://github.com/libwww-perl/libwww-perl";
-      description = "World-Wide Web library for Perl";
-      license = with lib.licenses; [
-        artistic1
-        gpl1Plus
-      ];
     };
   };
 
@@ -35837,6 +35887,47 @@ with self;
     };
   };
 
+  TestTaint = buildPerlPackage {
+    pname = "Test-Taint";
+    version = "1.08";
+    src = fetchurl {
+      url = "mirror://cpan/authors/id/P/PE/PETDANCE/Test-Taint-1.08.tar.gz";
+      hash = "sha256-XVlNQlc1LJN4UCTGOqCntz2RLOypYRzZdc6DqrAhqX0=";
+    };
+    checkInputs = [
+      TestPod
+      TestPodCoverage
+    ];
+    strictDeps = true;
+    __structuredAttrs = true;
+    meta = {
+      description = "Checks for taintedness of variables";
+      license = with lib.licenses; [
+        artistic1
+        gpl1Plus
+      ];
+    };
+  };
+
+  TaintUtil = buildPerlPackage {
+    pname = "Taint-Util";
+    version = "0.08";
+    src = fetchurl {
+      url = "mirror://cpan/authors/id/A/AV/AVAR/Taint-Util-0.08.tar.gz";
+      hash = "sha256-eAR8ZSN+5MokUb2LRJNtsJo0o5JQA+zPQlW81/3Zdow=";
+    };
+    strictDeps = true;
+    __structuredAttrs = true;
+    meta = {
+      homepage = "https://metacpan.org/pod/Taint::Util";
+      description = "Test for and flip the taint flag without regex matches or eval";
+      license = with lib.licenses; [
+        artistic1
+        gpl1Plus
+      ];
+    };
+  };
+
   TestTempDirTiny = buildPerlPackage {
     pname = "Test-TempDir-Tiny";
     version = "0.018";
@@ -39835,7 +39926,7 @@ with self;
       URI
       XMLXPathEngine
       YAML
-      libwwwperl
+      LWP
     ];
     meta = {
       homepage = "https://github.com/miyagawa/web-scraper";
@@ -40091,6 +40182,7 @@ with self;
   IOstringy = self.IOStringy;
   libintl_perl = self.libintl-perl;
   libintlperl = self.libintl-perl;
+  libwwwperl = self.LWP; # Accidental duplicate of the identical package was introduced under a different name
   LWPProtocolconnect = self.LWPProtocolConnect;
   LWPProtocolhttps = self.LWPProtocolHttps;
   LWPUserAgent = self.LWP;

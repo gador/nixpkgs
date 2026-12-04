@@ -245,7 +245,7 @@ let
             ${optionalString cfg.recommendedTlsSettings ''
               # Consider https://configurator.tlsref.org/#server=nginx&config=intermediate as the lower bound
 
-              ssl_conf_command Groups "X25519MLKEM768:X25519:P-256:P-384";
+              ssl_conf_command Groups "X25519MLKEM768:P-384:X25519:P-256";
 
               # Allow clients to choose the most performant ciphersuite from our safe allowlist
               # https://github.com/mozilla/server-side-tls/issues/260
@@ -1627,7 +1627,7 @@ in
                   ''
                     (
                       umask 077
-                      ${lib.getExe pkgs.openssl_4_0} ech \
+                      ${lib.getExe pkgs.openssl_4_1} ech \
                         -public_name "${cfg.encryptedClientHello.publicName}" \
                         -out "${cfg.encryptedClientHello.configFile}"
                     )
@@ -1846,7 +1846,13 @@ in
       delaycompress = true;
       # Run postrotate script only once after rotation of all log files:
       sharedscripts = true;
-      postrotate = "[ ! -f /var/run/nginx/nginx.pid ] || kill -USR1 `cat /var/run/nginx/nginx.pid`";
+      # systemd picks the process to signal. nginx writes its PID once it handles signals,
+      # so a non-empty PID file only shows that nginx is ready (nginx -t leaves it empty).
+      postrotate = ''
+        if ${config.systemd.package}/bin/systemctl --quiet is-active nginx.service && [ -s /run/nginx/nginx.pid ]; then
+          ${config.systemd.package}/bin/systemctl kill --kill-whom=main --signal=USR1 nginx.service
+        fi
+      '';
     };
   };
   meta.maintainers = [

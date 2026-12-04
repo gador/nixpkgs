@@ -236,12 +236,19 @@ builtins.intersectAttrs super {
   # CUDA needs help finding the SDK headers and libraries.
   cuda = overrideCabal (drv: {
     extraLibraries = (drv.extraLibraries or [ ]) ++ [ pkgs.linuxPackages.nvidia_x11 ];
-    configureFlags = (drv.configureFlags or [ ]) ++ [
-      "--extra-lib-dirs=${pkgs.cudaPackages.cudatoolkit.lib}/lib"
-      "--extra-include-dirs=${pkgs.cudaPackages.cudatoolkit}/include"
-    ];
+    configureFlags =
+      (drv.configureFlags or [ ])
+      ++ [
+        "--extra-lib-dirs=${pkgs.cudaPackages.cuda_cudart}/lib/stubs"
+        "--extra-include-dirs=${pkgs.cudaPackages.cuda_cudart}/include"
+        "--extra-include-dirs=${pkgs.cudaPackages.cuda_nvcc}/include"
+        "--extra-include-dirs=${pkgs.cudaPackages.cuda_profiler_api.include}/include"
+      ]
+      ++ lib.optionals (pkgs.cudaPackages.cudaAtLeast "13.0") [
+        "--extra-include-dirs=${pkgs.cudaPackages.cuda_crt}/include"
+      ];
     preConfigure = ''
-      export CUDA_PATH=${pkgs.cudaPackages.cudatoolkit}
+      export CUDA_PATH=${pkgs.cudaPackages.cuda_cudart}
     '';
   }) super.cuda;
 
@@ -2191,6 +2198,16 @@ builtins.intersectAttrs super {
     dear-imgui
     libremidi
     ;
+
+  # Prefer using pkg-config to find system libs
+  PortMidi = lib.pipe super.PortMidi [
+    (disableCabalFlag "vendoredC")
+    # Use pkg-config
+    (enableCabalFlag "pkgConfig")
+    (overrideCabal (drv: {
+      libraryPkgconfigDepends = drv.libraryPkgconfigDepends or [ ] ++ drv.librarySystemDepends;
+    }))
+  ];
 
   webkit2gtk3-javascriptcore = lib.pipe super.webkit2gtk3-javascriptcore [
     (addBuildDepend pkgs.libxtst)

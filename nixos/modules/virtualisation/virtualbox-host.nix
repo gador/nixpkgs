@@ -18,7 +18,6 @@ let
   };
 
   kernelModules = config.boot.kernelPackages.virtualbox.override {
-    # see https://github.com/NixOS/nixpkgs/issues/593243
     virtualboxHardened = virtualbox;
   };
 

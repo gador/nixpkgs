@@ -1311,8 +1311,6 @@ with pkgs;
 
   fluffychat-web = fluffychat.override { targetFlutterPlatform = "web"; };
 
-  gams = callPackage ../tools/misc/gams (config.gams or { });
-
   gancioPlugins = recurseIntoAttrs (callPackage ../by-name/ga/gancio/plugins.nix { });
 
   github-to-sqlite = with python3Packages; toPythonApplication github-to-sqlite;
@@ -1346,10 +1344,10 @@ with pkgs;
 
   androidenv = callPackage ../development/mobile/androidenv { };
 
-  androidndkPkgs = androidndkPkgs_27;
-  androidndkPkgs_27 = (callPackage ../development/androidndk-pkgs { })."27";
+  androidndkPkgs = androidndkPkgs_30;
   androidndkPkgs_28 = (callPackage ../development/androidndk-pkgs { })."28";
   androidndkPkgs_29 = (callPackage ../development/androidndk-pkgs { })."29";
+  androidndkPkgs_30 = (callPackage ../development/androidndk-pkgs { })."30";
 
   androidsdk = androidenv.androidPkgs.androidsdk;
 
@@ -1812,7 +1810,8 @@ with pkgs;
     dubCheckHook
     ;
 
-  rocmPackages = recurseIntoAttrs (callPackage ../development/rocm-modules { });
+  rocmPackages = rocmPackages_7;
+  rocmPackages_7 = recurseIntoAttrs (callPackage ../development/rocm-modules/7 { });
 
   tsm-client-withGui = callPackage ../by-name/ts/tsm-client/package.nix { enableGui = true; };
 
@@ -3468,14 +3467,10 @@ with pkgs;
         jdk = jdk25;
         jdkOnBuild = buildPackages.jdk25;
       };
-      jre27_minimal =
-        (callPackage ../development/compilers/openjdk/jre.nix {
-          jdk = jdk27;
-          jdkOnBuild = buildPackages.jdk27;
-        }).overrideAttrs
-          {
-            __structuredAttrs = true;
-          };
+      jre27_minimal = callPackage ../development/compilers/openjdk/jre.nix {
+        jdk = jdk27;
+        jdkOnBuild = buildPackages.jdk27;
+      };
       jre_minimal = callPackage ../development/compilers/openjdk/jre.nix {
         jdkOnBuild = buildPackages.jdk;
       };
@@ -3545,7 +3540,6 @@ with pkgs;
     (rec {
       llvmPackagesSet = recurseIntoAttrs (callPackages ../development/compilers/llvm { });
 
-      llvmPackages_18 = llvmPackagesSet."18";
       llvmPackages_19 = llvmPackagesSet."19";
       llvmPackages_20 = llvmPackagesSet."20";
       llvmPackages_21 = llvmPackagesSet."21";
@@ -3554,7 +3548,6 @@ with pkgs;
 
       mkLLVMPackages = llvmPackagesSet.mkPackage;
     })
-    llvmPackages_18
     llvmPackages_19
     llvmPackages_20
     llvmPackages_21
@@ -3562,11 +3555,6 @@ with pkgs;
     llvmPackages_23
     mkLLVMPackages
     ;
-
-  clang_18 = llvmPackages_18.clang;
-  lld_18 = llvmPackages_18.lld;
-  lldb_18 = llvmPackages_18.lldb;
-  llvm_18 = llvmPackages_18.llvm;
 
   clang_19 = llvmPackages_19.clang;
   lld_19 = llvmPackages_19.lld;
@@ -4746,11 +4734,6 @@ with pkgs;
     (if stdenv.hostPlatform.isDarwin then lib.id else haskell.lib.compose.justStaticExecutables)
       haskellPackages.haskell-ci;
 
-  nexusmods-app-unfree = nexusmods-app.override {
-    pname = "nexusmods-app-unfree";
-    _7zz = _7zz-rar;
-  };
-
   nwjs-sdk = nwjs.override {
     sdk = true;
   };
@@ -5767,6 +5750,7 @@ with pkgs;
 
   nss_latest = callPackage ../development/libraries/nss/latest.nix { };
   nss_esr = callPackage ../development/libraries/nss/esr.nix { };
+  nss_3_133 = callPackage ../development/libraries/nss/3_133.nix { };
   nss = nss_esr;
   nssTools = nss.tools;
 
@@ -5879,26 +5863,6 @@ with pkgs;
 
   openssl = openssl_3_5;
 
-  openssl_oqs = openssl.override {
-    providers = [
-      {
-        name = "oqsprovider";
-        package = pkgs.oqs-provider;
-      }
-    ];
-    autoloadProviders = true;
-
-    extraINIConfig = {
-      tls_system_default = {
-        Groups = "X25519MLKEM768:X25519:P-256:X448:P-521:ffdhe2048:ffdhe3072";
-      };
-    };
-  };
-
-  openssl_legacy = openssl.override {
-    conf = ../development/libraries/openssl/openssl_legacy.cnf;
-  };
-
   inherit (callPackages ../development/libraries/openssl { })
     openssl_3_5
     openssl_4_1
@@ -5940,6 +5904,7 @@ with pkgs;
 
   inherit
     ({
+      protobuf_37 = callPackage ../development/libraries/protobuf/37.nix { };
       protobuf_36 = callPackage ../development/libraries/protobuf/36.nix { };
       protobuf_35 = callPackage ../development/libraries/protobuf/35.nix { };
       protobuf_34 = callPackage ../development/libraries/protobuf/34.nix { };
@@ -5960,6 +5925,7 @@ with pkgs;
         abseil-cpp = abseil-cpp_202103;
       };
     })
+    protobuf_37
     protobuf_36
     protobuf_35
     protobuf_34
@@ -7901,10 +7867,6 @@ with pkgs;
     ];
   };
 
-  floorp-bin = wrapFirefox floorp-bin-unwrapped {
-    pname = "floorp-bin";
-  };
-
   inherit
     ({
       freeoffice = callPackage ../applications/office/softmaker/freeoffice.nix { };
@@ -8076,7 +8038,6 @@ with pkgs;
   jackmix_jack1 = jackmix.override { jack = jack1; };
 
   inherit (callPackage ../applications/networking/cluster/k3s { })
-    k3s_1_34
     k3s_1_35
     k3s_1_36
     k3s_1_37

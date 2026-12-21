@@ -324,8 +324,6 @@ with pkgs;
     practiceMod = true;
   };
 
-  coolercontrol = recurseIntoAttrs (callPackage ../applications/system/coolercontrol { });
-
   dhallDirectoryToNix = callPackage ../build-support/dhall/directory-to-nix.nix { };
 
   dhallPackageToNix = callPackage ../build-support/dhall/package-to-nix.nix { };
@@ -335,16 +333,6 @@ with pkgs;
   dinghy = with python3Packages; toPythonApplication dinghy;
 
   djgpp = djgpp_i586;
-  djgpp_i586 = callPackage ../development/compilers/djgpp {
-    targetArchitecture = "i586";
-    stdenv = gcc14Stdenv;
-  };
-  djgpp_i686 = lowPrio (
-    callPackage ../development/compilers/djgpp {
-      targetArchitecture = "i686";
-      stdenv = gcc14Stdenv;
-    }
-  );
 
   dnf-plugins-core = with python3Packages; toPythonApplication dnf-plugins-core;
 
@@ -1073,11 +1061,6 @@ with pkgs;
   git-revise = with python3Packages; toPythonApplication git-revise;
 
   ### APPLICATIONS/EMULATORS
-
-  _86box-with-roms = _86box.override {
-    unfreeEnableRoms = true;
-    unfreeEnableDiscord = true;
-  };
 
   box64 = callPackage ../applications/emulators/box64 {
     hello-x86_64 = if stdenv.hostPlatform.isx86_64 then hello else pkgsCross.gnu64.hello;
@@ -2275,6 +2258,7 @@ with pkgs;
   openrgb-with-all-plugins = openrgb.withPlugins [
     openrgb-plugin-effects
     openrgb-plugin-hardwaresync
+    openrgb-plugin-visualmap
   ];
 
   openscadPackages = lib.recurseIntoAttrs (callPackage ../top-level/openscad-packages.nix { });
@@ -4702,6 +4686,7 @@ with pkgs;
     opteeAllwinnerA64
     opteeQemuAarch64
     opteeQemuArm
+    opteeQemuRiscv64
     opteeRockchipRK3399
     opteeRockchipRK3588
     ;
@@ -4894,13 +4879,6 @@ with pkgs;
   aws-spend-summary = haskellPackages.aws-spend-summary.bin;
 
   inherit (callPackages ../development/libraries/bashup-events { }) bashup-events32 bashup-events44;
-
-  # TODO(@Ericson2314): Build bionic libc from source
-  bionic =
-    if stdenv.hostPlatform.useAndroidPrebuilt then
-      pkgs."androidndkPkgs_${stdenv.hostPlatform.androidNdkVersion}".libraries
-    else
-      callPackage ../os-specific/linux/bionic-prebuilt { };
 
   inherit (callPackage ../development/libraries/boost { inherit (buildPackages) boost-build; })
     boost178
@@ -8869,10 +8847,6 @@ with pkgs;
     backend = "tensorrt";
   };
 
-  koboredux-free = callPackage ../by-name/ko/koboredux/package.nix {
-    useProprietaryAssets = false;
-  };
-
   ldmud-full = callPackage ../by-name/ld/ldmud/package.nix {
     ipv6Support = true;
     mccpSupport = true;
@@ -9628,6 +9602,8 @@ with pkgs;
 
   sane-drivers = callPackage ../applications/graphics/sane/drivers.nix { };
 
+  sc-controller = sc-controller_0;
+
   selinuxPackages = recurseIntoAttrs (callPackage ../os-specific/linux/selinux { });
 
   snscrape = with python3Packages; toPythonApplication snscrape;
@@ -9824,5 +9800,4 @@ with pkgs;
     enableX11 = true;
   };
 
-  feishin-web = feishin.override { webVersion = true; };
 }

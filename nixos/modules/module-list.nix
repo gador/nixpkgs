@@ -368,6 +368,7 @@
   ./programs/vivid.nix
   ./programs/vlc.nix
   ./programs/vscode.nix
+  ./programs/w3m.nix
   ./programs/wavemon.nix
   ./programs/wayland/dux-shell.nix
   ./programs/wayland/dwl.nix
@@ -714,6 +715,7 @@
   ./services/hardware/deepcool-digital-linux.nix
   ./services/hardware/dell-bios-fan-control.nix
   ./services/hardware/display.nix
+  ./services/hardware/edgepad.nix
   ./services/hardware/fancontrol.nix
   ./services/hardware/framework-control.nix
   ./services/hardware/freefall.nix
@@ -737,6 +739,7 @@
   ./services/hardware/libinput.nix
   ./services/hardware/lirc.nix
   ./services/hardware/logiops.nix
+  ./services/hardware/makima.nix
   ./services/hardware/monado.nix
   ./services/hardware/nvidia-container-toolkit
   ./services/hardware/nvidia-optimus.nix

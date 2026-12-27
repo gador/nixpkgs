@@ -23,13 +23,13 @@
 let
   nixComponents = nixVersions.latest.libs;
   common = rec {
-    version = "2.9.5";
+    version = "2.9.4";
 
     src = fetchFromGitHub {
       owner = "nix-community";
       repo = "nixd";
       tag = version;
-      hash = "sha256-7cq55AkDEtPomxevjrhgkjz0itKnwwcjeUAz0gI+yEY=";
+      hash = "sha256-iBoajmSfgWQ7dJGrL8I2qgK+TsS1lDTnGSTo/qwsfbc=";
     };
 
     nativeBuildInputs = [
@@ -79,7 +79,6 @@ in
 
       buildInputs = [
         nixComponents.nix-expr
-        nixComponents.nix-flake
         gtest
       ];
 
